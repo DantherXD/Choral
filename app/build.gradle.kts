@@ -33,6 +33,18 @@ android {
         }
     }
 
+    signingConfigs {
+        // Shared, checked-in dev key: every build (local or GitHub Actions) is signed
+        // with the same certificate, so new APKs can be installed over old ones.
+        create("dev") {
+            storeFile = rootProject.file("keystore/chora-dev.p12")
+            storeType = "PKCS12"
+            keyAlias = "chora-dev"
+            storePassword = "chora-dev-key"
+            keyPassword = "chora-dev-key"
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = true
@@ -41,11 +53,13 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.getByName("dev")
         }
         debug {
             isDebuggable = false
             isProfileable = true
+            // Sign debug builds with the same key so they can replace release builds.
+            signingConfig = signingConfigs.getByName("dev")
         }
     }
     compileOptions {
