@@ -113,7 +113,7 @@ fun SongDialog(
         }
     }
 
-    var currentRating = (song.mediaMetadata.userRating as? StarRating)?.starRating?.toInt()?.takeIf { it > 0 } ?: 0
+    var currentRating = (song.mediaMetadata.overallRating as? StarRating)?.starRating?.toInt()?.takeIf { it > 0 } ?: 0
 
     var isFavorite = remember(song.mediaMetadata) { song.mediaMetadata.favorite ?: false }
 
@@ -312,9 +312,12 @@ private fun AddSongToPlaylist(
 ) {
     val playlists by viewModel.allPlaylists.collectAsStateWithLifecycle()
     val context = LocalContext.current
+
     Column(
         modifier = Modifier
-            .widthIn(max = 320.dp),
+            .widthIn(max = 320.dp)
+            .focusGroup()
+            .focusRestorer(),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
